@@ -10,23 +10,29 @@ This sample uses the Agent Development Kit (ADK) to create a simple calendar upd
 
 ## Running the Sample
 
-1. Navigate to the samples directory:
+### Verify the server locally (no credentials required)
+
+1. Navigate to the samples directory and start the server:
 
    ```shell
    cd samples/python/agents/adk_cloud_run
-   ```
-
-2. Create an environment file with your API key:
-
-   ```shell
-   echo "GOOGLE_API_KEY=your_api_key_here" > .env
-   ```
-
-3. Run an agent:
-
-   ```shell
    uv run .
    ```
+
+2. In another terminal, fetch the agent card to confirm the server is running:
+
+   ```shell
+   curl -s http://localhost:10002/.well-known/agent-card.json
+   ```
+
+### Configure Gemini credentials
+
+To send messages to the agent locally, add your API key to `.env` and restart `uv run .`:
+
+```shell
+echo "GOOGLE_API_KEY=your_api_key_here" > .env
+uv run .
+```
 
 ## Setup Config Google Cloud Run
 
