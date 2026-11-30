@@ -9,7 +9,6 @@ from a2a.helpers import (
 from a2a.server.agent_execution import AgentExecutor, RequestContext
 from a2a.server.events import EventQueue
 from a2a.server.tasks import TaskUpdater
-from a2a.types import TaskState
 from google.adk.artifacts import InMemoryArtifactService
 from google.adk.memory import InMemoryMemoryService
 from google.adk.runners import Runner
@@ -76,8 +75,7 @@ class ADKAgentExecutor(AgentExecutor):
 
         try:
             # Update status with custom message
-            await updater.update_status(
-                TaskState.TASK_STATE_WORKING,
+            await updater.start_work(
                 new_text_message(
                     self.status_message,
                     context_id=task.context_id,
@@ -119,11 +117,10 @@ class ADKAgentExecutor(AgentExecutor):
                 name=self.artifact_name,
             )
 
-            await updater.update_status(TaskState.TASK_STATE_COMPLETED)
+            await updater.complete()
 
         except Exception as e:  # noqa: BLE001
-            await updater.update_status(
-                TaskState.TASK_STATE_FAILED,
+            await updater.failed(
                 new_text_message(
                     f'Error: {e!s}',
                     context_id=task.context_id,

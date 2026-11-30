@@ -22,6 +22,11 @@ from a2a.types import (
     AgentInterface,
     AgentSkill,
 )
+from a2a.utils.constants import (
+    DEFAULT_RPC_URL,
+    PROTOCOL_VERSION_1_0,
+    TransportProtocol,
+)
 from agent import root_agent as calendar_agent
 from agent_executor import ADKAgentExecutor
 from dotenv import load_dotenv
@@ -106,14 +111,14 @@ async def main(host: str, port: int) -> None:
         name=calendar_agent.name,
         description=calendar_agent.description,
         version='1.0.0',
-        default_input_modes=['text', 'text/plain'],
-        default_output_modes=['text', 'text/plain'],
+        default_input_modes=['text/plain'],
+        default_output_modes=['text/plain'],
         capabilities=AgentCapabilities(streaming=True),
         supported_interfaces=[
             AgentInterface(
-                protocol_binding='JSONRPC',
+                protocol_binding=TransportProtocol.JSONRPC,
                 url=app_url,
-                protocol_version='1.0',
+                protocol_version=PROTOCOL_VERSION_1_0,
             )
         ],
         skills=[
@@ -156,7 +161,7 @@ async def main(host: str, port: int) -> None:
 
     routes = [
         *create_agent_card_routes(agent_card),
-        *create_jsonrpc_routes(request_handler, '/'),
+        *create_jsonrpc_routes(request_handler, DEFAULT_RPC_URL),
     ]
     app = Starlette(
         routes=routes,
