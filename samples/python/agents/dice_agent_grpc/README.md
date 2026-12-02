@@ -25,7 +25,7 @@ uv sync
 
 ```bash
 export GOOGLE_API_KEY="your-api-key"
-export LITELLM_MODEL="gemini/gemini-2.5-flash"
+export LITELLM_MODEL="gemini/gemini-3.5-flash-lite"
 uv run python __main__.py
 ```
 
@@ -47,7 +47,7 @@ The client fetches the agent card from the HTTP server, sends `roll a 5 sided di
 | Variable | Default | Description |
 | --- | --- | --- |
 | `GOOGLE_API_KEY` | required | Gemini API key used by the agent |
-| `LITELLM_MODEL` | `gemini/gemini-2.5-flash` | LiteLLM model used by the agent |
+| `LITELLM_MODEL` | `gemini/gemini-3.5-flash-lite` | LiteLLM model used by the agent |
 | `--host` | `localhost` | Host for both servers |
 | `--agent-card-port` | `11000` | Port for the HTTP agent card server |
 | `--port` | `11001` | Port for the gRPC server |

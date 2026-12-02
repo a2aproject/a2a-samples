@@ -54,7 +54,7 @@ def check_prime(nums: list[int]) -> str:
 
 def create_agent() -> LlmAgent:
     """Creates the dice-rolling agent."""
-    litellm_model = os.getenv('LITELLM_MODEL', 'gemini/gemini-2.5-flash')
+    litellm_model = os.getenv('LITELLM_MODEL', 'gemini/gemini-3.5-flash-lite')
     return LlmAgent(
         model=LiteLlm(model=litellm_model),
         name='dice_roll_agent',
