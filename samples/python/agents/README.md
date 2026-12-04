@@ -49,13 +49,13 @@ Sample agent that creates a detailed content outline given a high-level descript
 
 The following samples showing ADK/A2A integration are available in the [adk-python](https://github.com/google/adk-python/tree/main/contributing/samples) repository.
 
-* [**Basic A2A Multi-Agent System**](https://github.com/google/adk-python/tree/main/contributing/samples/a2a_basic)
+* [**Basic A2A Multi-Agent System**](https://github.com/google/adk-python/tree/main/contributing/samples/a2a/a2a_basic)
 Multi-Agent System communicating with A2A. The sample implements an agent that can roll dice and check if numbers are prime.
 
-* [**A2A OAuth Authentication Agent**](https://github.com/google/adk-python/tree/main/contributing/samples/a2a_auth)
+* [**A2A OAuth Authentication Agent**](https://github.com/google/adk-python/tree/main/contributing/samples/a2a/a2a_auth)
 This sample demonstrates the Agent-to-Agent (A2A) architecture with OAuth Authentication workflows in Agent Development Kit (ADK)
 
-* [**A2A Human-in-the-Loop Sample Agent**](https://github.com/google/adk-python/tree/main/contributing/samples/a2a_human_in_loop)
+* [**A2A Human-in-the-Loop Sample Agent**](https://github.com/google/adk-python/tree/main/contributing/samples/a2a/a2a_human_in_loop)
 This sample demonstrates the Agent-to-Agent (A2A) architecture with Human-in-the-Loop workflows in Agent Development Kit (ADK).
 
 ## Disclaimer
