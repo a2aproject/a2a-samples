@@ -52,4 +52,5 @@ The client fetches the agent card from the HTTP server, sends `roll a 5 sided di
 | `--agent-card-port` | `11000` | Port for the HTTP agent card server |
 | `--port` | `11001` | Port for the gRPC server |
 
-`test_client.py` accepts `--agent-card-url` and `--grpc-endpoint` if you change the defaults.
+If you change the HTTP host or port, pass the new base URL to `test_client.py`
+with `--agent-card-url`. The client reads the gRPC endpoint from the agent card.
