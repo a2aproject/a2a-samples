@@ -4,11 +4,11 @@ This code is used to demonstrate A2A capabilities as the spec progresses.
 
 Samples are divided into 3 sub directories:
 
-* [**Common**](/samples/python/common)
-  * NOTE: Do not use this code for further development. Use the A2A Python SDK here: <https://github.com/google/a2a-python/>
+* [**Extensions**](./extensions/)
+Examples of A2A protocol extensions, including timestamps and traceability.
 
 * [**Agents**](/samples/python/agents/README.md)
-Sample agents written in multiple frameworks that perform example tasks with tools. These all use the common A2AServer.
+Sample agents written in multiple frameworks that perform example tasks with tools. For new agents, use the [A2A Python SDK](https://github.com/a2aproject/a2a-python).
 
 * [**Hosts**](/samples/python/hosts/README.md)
 Host applications that use the A2AClient. Includes a CLI which shows simple task completion with a single agent, a mesop web application that can speak to multiple agents, and an orchestrator agent that delegates tasks to one of multiple remote A2A agents.
