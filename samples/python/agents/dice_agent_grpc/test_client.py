@@ -27,43 +27,31 @@ async def main(agent_card_url: str, grpc_endpoint: str | None) -> None:
     logging.basicConfig(level=logging.INFO)
     logger = logging.getLogger(__name__)  # Get a logger instance
 
+    public_card: AgentCard | None = None
     if grpc_endpoint is None:
         logger.info('gRPC endpoint not specified. Fetching public agent card from HTTP server')
-        # if grpc_url is not specified, try to fetch the public agent card
-        agent_card = await get_public_agent_card(agent_card_url)
-        base_url = agent_card.url
+        public_card = await get_public_agent_card(agent_card_url)
+        base_url = public_card.url
     else:
         logger.info('gRPC endpoint specified. Skip fetching the public agent card from HTTP server')
-        #if grpc endpoint is specific
         base_url = grpc_endpoint
-
 
     async with grpc.aio.insecure_channel(base_url) as channel:
         stub = a2a_pb2_grpc.A2AServiceStub(channel)
 
-        # use the gRPC channel to get the authenticated agent card
-        # in real-word applications, agent_card.supports_authenticated_extended_card flag
-        # specifies if authenticated card should be fetched.
-        # If an authenticated agent card is provided, client should use it for interacting with the gRPC service
-        try:
-            if agent_card.supports_authenticated_extended_card:
-                logger.info(
-                    'Attempting to fetch authenticated agent card from grpc endpoint'
-                )
+        if public_card is None or public_card.supports_authenticated_extended_card:
+            try:
+                logger.info('Fetching agent card from the gRPC endpoint')
                 proto_card = await stub.GetAgentCard(a2a_pb2.GetAgentCardRequest())
-                logger.info('Successfully fetched agent card:')
-                logger.info(proto_card)
-                final_agent_card_to_use = proto_utils.FromProto.agent_card(
-                    proto_card
-                )
-            else:
-                final_agent_card_to_use = agent_card
-        except Exception:
-            logging.exception('Failed to get authenticated agent card. Exiting.')
-            return
+                logger.info('Successfully fetched agent card: %s', proto_card)
+                agent_card = proto_utils.FromProto.agent_card(proto_card)
+            except Exception:
+                logging.exception('Failed to get agent card from the gRPC endpoint. Exiting.')
+                return
+        else:
+            agent_card = public_card
 
-
-        client = A2AGrpcClient(stub, agent_card=final_agent_card_to_use)
+        client = A2AGrpcClient(stub, agent_card=agent_card)
         logger.info('A2AClient initialized.')
 
         request = MessageSendParams(
@@ -81,6 +69,7 @@ async def main(agent_card_url: str, grpc_endpoint: str | None) -> None:
 
         async for chunk in stream_response:
             logging.info(chunk.model_dump(mode='json', exclude_none=True))
+
 
 async def get_public_agent_card(agent_card_url: str) -> AgentCard:
     agent_card: AgentCard | None = None
