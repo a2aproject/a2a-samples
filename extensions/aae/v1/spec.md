@@ -60,7 +60,7 @@ the member names of AAE -02.
 
 The identifier of this extension is:
 
-```
+```text
 https://moltrust.ch/extensions/aae/v1
 ```
 
@@ -79,7 +79,7 @@ This extension depends on no other extension.
 
 ## 3. Overview
 
-```
+```text
  Client (holds AAE for its DID)                 Server (relying party)
  ------------------------------                 ----------------------
  GET /.well-known/agent-card.json  ---------->  capabilities.extensions[]: uri, required, params
@@ -243,7 +243,7 @@ When the presentation passes Section 7.2, the server returns a `Task` in
 Verifiable Credential. `nonce` has the form of -02 §5 step 4, restated here
 so that a server can be built from this profile alone:
 
-```
+```text
 nonce = <random> "." <expiry> "." <authenticator>
 
 <random>         at least 32 lowercase hexadecimal digits (128 bits or more
@@ -688,12 +688,34 @@ step.
 | 1 | `malformed_jws`, `malformed_header`, `alg_not_eddsa`, `crit_not_supported`, `kid_not_did_url`, `did_unresolvable`, `verification_method_absent`, `vm_not_authorized_assertionMethod`, `key_not_ed25519`, `invalid_signature`, `signing_authority_mismatch` |
 | 2 | `payload_not_json`, `cty_not_aae_json`, `payload_not_object`, `embedded_proof_present`, `missing_id_or_issuer`, `missing_credentialSubject`, `missing_aae_blocks`, `mandate_actions_invalid`, `constraints_not_object`, `validity_not_object`, `validity_not_before_invalid`, `validity_not_after_invalid`, `validFrom_invalid`, `single_use_not_boolean` |
 | 3 | `not_yet_valid_not_before`, `expired_not_after` |
-| 4 | `challenge_response_missing`, `challenge_response_malformed`, `challenge_response_crit_present`, `challenge_response_unencoded_payload`, `challenge_response_alg_not_eddsa`, `challenge_response_is_envelope`, `challenge_kid_invalid`, `subject_mismatch`, `subject_key_unresolved`, `challenge_signature_invalid`, `challenge_payload_members`, `nonce_malformed`, `nonce_not_authentic`, `nonce_expired`, `nonce_not_issued_for_task`, `audience_mismatch`, `aae_id_mismatch`, `iat_malformed`, `iat_in_future`, `iat_too_old`, `nonce_replayed` |
+| 4 | the step 4 codes listed below the table |
 | 5 | `single_use_already_consumed` |
 | 6 | `action_not_in_mandate`, `grant_action_verb_mismatch`, `grant_deny`, `grant_pending`, `ratification_disapproved` |
 | 7 | `unrecognized_required_constraint`, `constraint_unevaluable`, `currency_mismatch`, `max_transaction_value_exceeded`, `domain_not_in_allowlist`, `rate_limit_exceeded` |
 | 8 | `revocation_status_indeterminate`, `revoked` |
-| 9 | `ancestors_unbounded`, `ancestor_not_jws`, `ancestor_id_duplicated`, `ancestor_revoked`, `delegation_malformed`, `parent_aae_not_supplied`, `delegation_cycle_detected`, `delegation_recursion_limit`, `delegator_aae_hash_mismatch`, `delegator_did_mismatch`, `delegation_policy_missing`, `delegated_actions_not_subset`, `delegation_depth_inconsistent`, `delegation_max_depth_exceeds_parent`, `delegation_depth_exceeded`, `required_parent_constraint_dropped`, `required_parent_constraint_downgraded`, `unrecognized_constraint_differs`, `delegation_currency_mismatch`, `delegated_constraint_relaxed`, `delegated_allowlist_not_subset`, `delegated_rate_limit_not_narrower`, `delegated_validity_widened`, `delegated_grants_dropped`, `delegated_grant_not_covered` (and the step 1-2 codes, for an ancestor) |
+| 9 | the step 9 codes listed below the table (and the step 1-2 codes, for an ancestor) |
+
+Step 4: `challenge_response_missing`, `challenge_response_malformed`,
+`challenge_response_crit_present`, `challenge_response_unencoded_payload`,
+`challenge_response_alg_not_eddsa`, `challenge_response_is_envelope`,
+`challenge_kid_invalid`, `subject_mismatch`, `subject_key_unresolved`,
+`challenge_signature_invalid`, `challenge_payload_members`, `nonce_malformed`,
+`nonce_not_authentic`, `nonce_expired`, `nonce_not_issued_for_task`,
+`audience_mismatch`, `aae_id_mismatch`, `iat_malformed`, `iat_in_future`,
+`iat_too_old`, `nonce_replayed`.
+
+Step 9: `ancestors_unbounded`, `ancestor_not_jws`, `ancestor_id_duplicated`,
+`ancestor_revoked`, `delegation_malformed`, `parent_aae_not_supplied`,
+`delegation_cycle_detected`, `delegation_recursion_limit`,
+`delegator_aae_hash_mismatch`, `delegator_did_mismatch`,
+`delegation_policy_missing`, `delegated_actions_not_subset`,
+`delegation_depth_inconsistent`, `delegation_max_depth_exceeds_parent`,
+`delegation_depth_exceeded`, `required_parent_constraint_dropped`,
+`required_parent_constraint_downgraded`, `unrecognized_constraint_differs`,
+`delegation_currency_mismatch`, `delegated_constraint_relaxed`,
+`delegated_allowlist_not_subset`, `delegated_rate_limit_not_narrower`,
+`delegated_validity_widened`, `delegated_grants_dropped`,
+`delegated_grant_not_covered`.
 
 A `PENDING` grant verdict (-02 §6.1) means the mandate defers the action to a
 decision not yet made. A server that does not declare `deferred_decisions`
@@ -950,7 +972,7 @@ Each vector gives the request part, the RFC 8785 serialization that is hashed
 
 B.1 The request part of the Section 6.1 example.
 
-```
+```text
 request part:
 {"skill": "place-order", "transaction": {"amount": 120, "currency": "EUR", "items": [{"sku": "PAPER-A4", "qty": 20}]}}
 JCS octets (UTF-8):
@@ -961,7 +983,7 @@ sha256:84559612f1f46ec0a03f8c448905af075ba4edf66e529b15b50f69c85a68b59a
 
 B.2 Members out of order, an integral value sent as a double (Section 6.4), a fraction and a non-ASCII string. JCS sorts members by UTF-16 code units and writes 120.0 as 120.
 
-```
+```text
 request part:
 {"transaction": {"note": "Bürobedarf", "unit_price": 6.25, "amount": 120.0, "currency": "EUR"}, "skill": "place-order"}
 JCS octets (UTF-8):
@@ -972,7 +994,7 @@ sha256:20673ecb3bc45abe8dd1aa5455aa90397eb769e42f9af1cff56680f4204eb0c1
 
 B.3 Same skill as the first case, a different amount: a different digest.
 
-```
+```text
 request part:
 {"skill": "place-order", "transaction": {"amount": 121, "currency": "EUR", "items": [{"sku": "PAPER-A4", "qty": 20}]}}
 JCS octets (UTF-8):
@@ -983,7 +1005,7 @@ sha256:fd2490962a20b0d8223d69248ffa5f073180e791864295247ed1eed8661f48f9
 
 B.4 The request part of the Appendix A exchange.
 
-```
+```text
 request part:
 {"skill": "place-order", "transaction": {"amount": 120, "currency": "EUR"}}
 JCS octets (UTF-8):

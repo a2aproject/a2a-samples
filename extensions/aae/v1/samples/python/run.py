@@ -20,6 +20,8 @@ limit, and three protocol errors. The script exits 0 when every request
 behaved as the specification says.
 """
 
+# ruff: noqa: INP001
+
 from aae_a2a_ext.demo import main
 
 

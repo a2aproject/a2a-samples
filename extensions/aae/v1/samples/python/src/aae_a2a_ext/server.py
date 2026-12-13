@@ -240,8 +240,8 @@ class AaeRequestHandler(DefaultRequestHandler):
                 raise _invalid('aae_missing', f'metadata[{EXTENSION_URI}].aae is required')
             # Shape only. The count bound is applied in step 9 and reported as a
             # rejection, not a transport error (AAE -02 sections 5 step 9, 7.9).
-            anc = md.get('ancestor_jws', [])
-            if not isinstance(anc, list) or not all(isinstance(a, str) for a in anc):
+            ancestors = md.get('ancestor_jws', [])
+            if not isinstance(ancestors, list) or not all(isinstance(a, str) for a in ancestors):
                 raise _invalid('ancestor_jws_invalid', 'ancestor_jws must be an array of strings')
             if request_part(params.message) is None:
                 raise _invalid(

@@ -24,7 +24,6 @@ import pytest
 
 from a2a.types import TaskState
 from a2a.utils.errors import ExtensionSupportRequiredError, InvalidParamsError
-
 from aae_a2a_ext import enforce
 from aae_a2a_ext.buyer import task_result
 from aae_a2a_ext.challenge import utc_now

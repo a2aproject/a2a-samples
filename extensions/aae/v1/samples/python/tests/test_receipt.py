@@ -28,7 +28,6 @@ import json
 from pathlib import Path
 
 from a2a.types import TaskState
-
 from aae_a2a_ext.buyer import task_result
 from aae_a2a_ext.challenge import utc_now
 from aae_a2a_ext.digest import request_bytes, request_digest

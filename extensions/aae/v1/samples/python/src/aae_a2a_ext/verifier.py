@@ -159,7 +159,7 @@ class RateLimitStore:
             self._events.setdefault(vc_id, deque(maxlen=10_000)).append(now)
 
 
-# Revocation lookup: returns {"http_status": int, "revoked": bool, "unparseable": bool}
+# Revocation lookup: returns {"http_status": int, "revoked": bool, "unparseable": bool}  # codespell:ignore unparseable
 # or None when the status cannot be determined (which fails closed).
 RevocationLookup = Callable[[dict], 'dict | None']
 
