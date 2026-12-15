@@ -45,6 +45,9 @@ const extendedSkill: AgentSkill = {
 };
 
 // --8<-- [start:AgentCard]
+const PORT = Number(process.env.PORT || 9999);
+const agentUrl = (port: number) => `http://127.0.0.1:${port}/`;
+
 // Define a public-facing agent card that allows clients to discover your agent's capabilities.
 const publicAgentCard: AgentCard = {
     // Basic identity information of A2A server
@@ -64,7 +67,7 @@ const publicAgentCard: AgentCard = {
     // Supported interfaces and endpoints
     supportedInterfaces: [
         {
-            url: "http://127.0.0.1:9999/",
+            url: agentUrl(PORT),
             protocolBinding: "JSONRPC",
             tenant: "",
             protocolVersion: A2A_PROTOCOL_VERSION,
@@ -97,14 +100,7 @@ const extendedAgentCard: AgentCard = {
         extensions: [],
         extendedAgentCard: true,
     },
-    supportedInterfaces: [
-        {
-            url: "http://127.0.0.1:9999/",
-            protocolBinding: "JSONRPC",
-            tenant: "",
-            protocolVersion: A2A_PROTOCOL_VERSION,
-        },
-    ],
+    supportedInterfaces: publicAgentCard.supportedInterfaces,
     provider: {
         organization: "A2A Samples",
         url: "https://example.com/a2a-samples",
@@ -153,13 +149,16 @@ async function main() {
     // --8<-- [end:ServerRoutes]
 
     // --8<-- [start:AppServer]
-    const PORT = process.env.PORT || 9999;
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
+        const endpoint = publicAgentCard.supportedInterfaces[0];
+        // With PORT=0 the OS assigns the port when the server starts.
+        const address = server.address();
+        if (address && typeof address !== "string") {
+            endpoint.url = agentUrl(address.port);
+        }
+        console.log(`[HelloWorldAgent] Server started on ${endpoint.url}`);
         console.log(
-            `[HelloWorldAgent] Server started on http://127.0.0.1:${PORT}`
-        );
-        console.log(
-            `[HelloWorldAgent] Agent Card: http://127.0.0.1:${PORT}/.well-known/agent-card.json`
+            `[HelloWorldAgent] Agent Card: ${endpoint.url}${AGENT_CARD_PATH}`
         );
     });
     // --8<-- [end:AppServer]
