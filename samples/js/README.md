@@ -11,30 +11,31 @@ The provided samples are built using [Genkit](https://genkit.dev/) using the Gem
 
 ## Testing the Agents
 
-First, follow the instructions in the agent's README file, then run `npx tsx ./cli.ts` to start up a command-line client to talk to the agents. Example:
+Install the sample dependencies from the repository root.
 
-1. Navigate to the samples/js directory:
-    ```bash
-    cd samples/js
-    ```
-2. Run npm install:
-    ```bash
-    npm install
-    ```
-3. Run an agent:
 ```bash
-export GEMINI_API_KEY=<your_api_key>
-npm run agents:coder
-
-# in a separate terminal
-npm run a2a:cli
+cd samples/js
+npm install
 ```
+
+Follow the setup instructions in the agent's README above and start the agent.
+In a second terminal, run the matching command from `samples/js`.
+
+| Agent | CLI command for the default port |
+| --- | --- |
+| Movie | `npm run a2a:cli` |
+| Coder | `npm run a2a:cli -- http://localhost:41242` |
+| Content Editor | `npm run a2a:cli -- http://localhost:10003` |
+
+Without a URL, the CLI connects to the Movie Agent on port `41241`.
+Check the agent name in the returned Agent Card before sending a message.
 
 ## Note
 
 This is sample code and not production-quality libraries.
 
 ## Disclaimer
+
 Important: The sample code provided is for demonstration purposes and illustrates the
 mechanics of the Agent-to-Agent (A2A) protocol. When building production applications,
 it is critical to treat any agent operating outside of your direct control as a
