@@ -40,3 +40,6 @@ application.
 
 Developers are responsible for implementing appropriate security measures, such as
 input validation and secure handling of credentials to protect their systems and users.
+
+* [**Currency Conversion Agent**](currency_conversion/README.md)
+  A standalone A2A 1.0 Java agent that requests missing input and returns a conversion as a task artifact.
