@@ -223,10 +223,12 @@ class ContentEditorAgentExecutor implements AgentExecutor {
   }
 }
 
+const port = process.env.CONTENT_EDITOR_AGENT_PORT || 10003;
+
 const contentEditorAgentCard: AgentCard = {
   name: "Content Editor Agent (JS)",
   description: "An agent that can proof-read and polish content.",
-  url: "http://localhost:10003/",
+  url: `http://localhost:${port}/`,
   provider: {
     organization: "A2A Samples",
     url: "https://example.com/a2a-samples",
@@ -270,13 +272,12 @@ async function main() {
   // Type assertion needed due to Express type compatibility between project and SDK versions
   const expressApp = appBuilder.setupRoutes(express() as any);
 
-  const PORT = process.env.CONTENT_EDITOR_AGENT_PORT || 10003;
-  expressApp.listen(PORT, () => {
+  expressApp.listen(port, () => {
     console.log(
-      `[ContentEditorAgent] Server using new framework started on http://localhost:${PORT}`,
+      `[ContentEditorAgent] Server using new framework started on http://localhost:${port}`,
     );
     console.log(
-      `[ContentEditorAgent] Agent Card: http://localhost:${PORT}/.well-known/agent-card.json`,
+      `[ContentEditorAgent] Agent Card: http://localhost:${port}/.well-known/agent-card.json`,
     );
     console.log("[ContentEditorAgent] Press Ctrl+C to stop the server");
   });
