@@ -252,6 +252,7 @@ class MovieAgentExecutor implements AgentExecutor {
 // --- Server Setup ---
 
 const movieAgentCard: AgentCard = {
+  protocolVersion: "0.3.0",
   name: 'Movie Agent',
   description: 'An agent that can answer questions about movies and actors using TMDB.',
   // Adjust the base URL and port as needed. /a2a is the default base in A2AExpressApp

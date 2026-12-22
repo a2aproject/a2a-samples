@@ -296,6 +296,7 @@ class CoderAgentExecutor implements AgentExecutor {
 // --- Server Setup ---
 
 const coderAgentCard: AgentCard = {
+  protocolVersion: "0.3.0",
   name: 'Coder Agent',
   description:
     'An agent that generates code based on natural language instructions and streams file outputs.',

@@ -224,6 +224,7 @@ class ContentEditorAgentExecutor implements AgentExecutor {
 }
 
 const contentEditorAgentCard: AgentCard = {
+  protocolVersion: "0.3.0",
   name: "Content Editor Agent (JS)",
   description: "An agent that can proof-read and polish content.",
   url: "http://localhost:10003/",
