@@ -1,9 +1,9 @@
 from unittest import IsolatedAsyncioTestCase
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 from a2a.types import Message, SendMessageResponse, SendMessageSuccessResponse, TextPart
 
-from hosts.cli.__main__ import completeTask
+from hosts.cli.__main__ import complete_task
 
 
 class PushConfigTests(IsolatedAsyncioTestCase):
@@ -21,7 +21,13 @@ class PushConfigTests(IsolatedAsyncioTestCase):
                     )
                 )
                 with patch('asyncclick.prompt', side_effect=['hello', '']):
-                    await completeTask(client, False, enabled, 'localhost', 5000, None, 'ctx')
+                    await complete_task(
+                        client,
+                        False,
+                        'http://localhost:5000/notify' if enabled else None,
+                        None,
+                        'ctx',
+                    )
                 request = client.send_message.await_args.args[0]
                 params = request.model_dump(by_alias=True, exclude_none=True)['params']
                 config = params['configuration']
@@ -37,3 +43,13 @@ class PushConfigTests(IsolatedAsyncioTestCase):
                     )
                 else:
                     self.assertNotIn('pushNotificationConfig', config)
+
+    async def test_streaming_uses_the_same_receiver(self) -> None:
+        """The streaming request must also carry the callback in configuration."""
+        client = MagicMock()
+        receiver = 'http://localhost:5000/notify'
+        with patch('asyncclick.prompt', side_effect=['hello', '']):
+            await complete_task(client, True, receiver, None, 'ctx')
+        request = client.send_message_streaming.call_args.args[0]
+        config = request.params.configuration
+        self.assertEqual(config.push_notification_config.url, receiver)
