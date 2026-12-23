@@ -2,6 +2,7 @@ import express from "express";
 import { v4 as uuidv4 } from 'uuid'; // For generating unique IDs
 
 import {
+  AGENT_CARD_PATH,
   AgentCard,
   Task,
   TaskState,
@@ -17,7 +18,11 @@ import {
   ExecutionEventBus,
   DefaultRequestHandler,
 } from "@a2a-js/sdk/server";
-import { A2AExpressApp } from "@a2a-js/sdk/server/express";
+import {
+  agentCardHandler,
+  jsonRpcHandler,
+  UserBuilder,
+} from "@a2a-js/sdk/server/express";
 import { MessageData } from "genkit";
 import { ai } from "./genkit.js";
 import { searchMovies, searchPeople } from "./tools.js";
@@ -252,10 +257,10 @@ class MovieAgentExecutor implements AgentExecutor {
 // --- Server Setup ---
 
 const movieAgentCard: AgentCard = {
+  protocolVersion: "0.3.0",
   name: 'Movie Agent',
   description: 'An agent that can answer questions about movies and actors using TMDB.',
-  // Adjust the base URL and port as needed. /a2a is the default base in A2AExpressApp
-  url: 'http://localhost:41241/', // Example: if baseUrl in A2AExpressApp 
+  url: 'http://localhost:41241/',
   provider: {
     organization: 'A2A Samples',
     url: 'https://example.com/a2a-samples' // Added provider URL
@@ -306,9 +311,15 @@ async function main() {
     agentExecutor
   );
 
-  // 4. Create and setup A2AExpressApp
-  const appBuilder = new A2AExpressApp(requestHandler);
-  const expressApp = appBuilder.setupRoutes(express());
+  // 4. Mount discovery and JSON-RPC at the advertised paths.
+  const expressApp = express();
+  expressApp.use(
+    `/${AGENT_CARD_PATH}`,
+    agentCardHandler({ agentCardProvider: requestHandler })
+  );
+  expressApp.use(
+    jsonRpcHandler({ requestHandler, userBuilder: UserBuilder.noAuthentication })
+  );
 
   // 5. Start the server
   const PORT = process.env.PORT || 41241;

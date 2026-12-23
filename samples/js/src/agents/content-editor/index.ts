@@ -2,6 +2,7 @@ import express from "express";
 import { v4 as uuidv4 } from "uuid"; // For generating unique IDs
 
 import {
+  AGENT_CARD_PATH,
   AgentCard,
   Task,
   TaskStatusUpdateEvent,
@@ -16,7 +17,11 @@ import {
   ExecutionEventBus,
   DefaultRequestHandler,
 } from "@a2a-js/sdk/server"; // Import server components
-import { A2AExpressApp } from "@a2a-js/sdk/server/express";
+import {
+  agentCardHandler,
+  jsonRpcHandler,
+  UserBuilder,
+} from "@a2a-js/sdk/server/express";
 import { MessageData } from "genkit";
 import { ai } from "./genkit.js";
 
@@ -224,6 +229,7 @@ class ContentEditorAgentExecutor implements AgentExecutor {
 }
 
 const contentEditorAgentCard: AgentCard = {
+  protocolVersion: "0.3.0",
   name: "Content Editor Agent (JS)",
   description: "An agent that can proof-read and polish content.",
   url: "http://localhost:10003/",
@@ -266,9 +272,14 @@ async function main() {
     agentExecutor,
   );
 
-  const appBuilder = new A2AExpressApp(requestHandler);
-  // Type assertion needed due to Express type compatibility between project and SDK versions
-  const expressApp = appBuilder.setupRoutes(express() as any);
+  const expressApp = express();
+  expressApp.use(
+    `/${AGENT_CARD_PATH}`,
+    agentCardHandler({ agentCardProvider: requestHandler })
+  );
+  expressApp.use(
+    jsonRpcHandler({ requestHandler, userBuilder: UserBuilder.noAuthentication })
+  );
 
   const PORT = process.env.CONTENT_EDITOR_AGENT_PORT || 10003;
   expressApp.listen(PORT, () => {
