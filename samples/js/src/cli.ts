@@ -274,18 +274,20 @@ async function main() {
         const prefix = colorize("magenta", `\n${agentName} [${timestamp}]:`);
 
         if (event.kind === "status-update" || event.kind === "artifact-update") {
-          const typedEvent = event as TaskStatusUpdateEvent | TaskArtifactUpdateEvent;
-          printAgentEvent(typedEvent);
+          printAgentEvent(event);
 
-          // If the event is a TaskStatusUpdateEvent and it's final, reset currentTaskId
-          if (typedEvent.kind === "status-update" && (typedEvent as TaskStatusUpdateEvent).final && (typedEvent as TaskStatusUpdateEvent).status.state !== "input-required") {
-            console.log(colorize("yellow", `   Task ${typedEvent.taskId} is final. Clearing current task ID.`));
-            currentTaskId = undefined;
-            // Optionally, you might want to clear currentContextId as well if a task ending implies context ending.
-            // currentContextId = undefined; 
-            // console.log(colorize("dim", `   Context ID also cleared as task is final.`));
+          if (event.kind === "status-update") {
+            // A status update can arrive before any Task snapshot.
+            currentContextId = event.contextId;
+            const awaitingInput = event.status.state === "input-required" ||
+              event.status.state === "auth-required";
+            if (event.final && !awaitingInput) {
+              console.log(colorize("yellow", `   Task ${event.taskId} is final. Clearing current task ID.`));
+              currentTaskId = undefined;
+            } else {
+              currentTaskId = event.taskId;
+            }
           }
-
         } else if (event.kind === "message") {
           const msg = event as Message;
           console.log(`${prefix} ${colorize("green", "✉️ Message Stream Event:")}`);
