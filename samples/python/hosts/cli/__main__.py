@@ -19,6 +19,8 @@ from a2a.types import (
     MessageSendConfiguration,
     MessageSendParams,
     Part,
+    PushNotificationAuthenticationInfo,
+    PushNotificationConfig,
     SendMessageRequest,
     SendStreamingMessageRequest,
     Task,
@@ -170,21 +172,20 @@ async def completeTask(
             )
         )
 
+    push_config = None
+    if use_push_notifications:
+        push_config = PushNotificationConfig(
+            url=f'http://{notification_receiver_host}:{notification_receiver_port}/notify',
+            authentication=PushNotificationAuthenticationInfo(schemes=['bearer']),
+        )
+
     payload = MessageSendParams(
-        id=str(uuid4()),
         message=message,
         configuration=MessageSendConfiguration(
             accepted_output_modes=['text'],
+            push_notification_config=push_config,
         ),
     )
-
-    if use_push_notifications:
-        payload['pushNotification'] = {
-            'url': f'http://{notification_receiver_host}:{notification_receiver_port}/notify',
-            'authentication': {
-                'schemes': ['bearer'],
-            },
-        }
 
     taskResult = None
     message = None
