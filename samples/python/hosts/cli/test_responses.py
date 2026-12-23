@@ -1,5 +1,5 @@
 from unittest import IsolatedAsyncioTestCase
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
 
@@ -7,12 +7,13 @@ from a2a.types import (
     JSONRPCErrorResponse,
     SendMessageResponse,
     SendMessageSuccessResponse,
+    SendStreamingMessageResponse,
     Task,
     TaskState,
     TaskStatus,
 )
 
-from hosts.cli.__main__ import completeTask
+from hosts.cli.__main__ import complete_task
 
 
 class ResponseTests(IsolatedAsyncioTestCase):
@@ -23,7 +24,7 @@ class ResponseTests(IsolatedAsyncioTestCase):
         client = AsyncMock()
         client.send_message.side_effect = httpx.ReadTimeout('timed out')
         with patch('asyncclick.prompt', side_effect=['hello', '']):
-            result = await completeTask(client, False, False, 'localhost', 5000, 'task', 'ctx')
+            result = await complete_task(client, False, None, 'task', 'ctx')
         self.assertEqual(result, (False, 'ctx', 'task'))
 
     async def test_json_rpc_error_stops_the_loop(self) -> None:
@@ -36,7 +37,7 @@ class ResponseTests(IsolatedAsyncioTestCase):
             patch('asyncclick.prompt', side_effect=['hello', '']),
             patch('builtins.print') as output,
         ):
-            result = await completeTask(client, False, False, 'localhost', 5000, None, 'ctx')
+            result = await complete_task(client, False, None, None, 'ctx')
         self.assertEqual(result, (False, 'ctx', None))
         self.assertIn('unavailable', str(output.call_args))
 
@@ -48,6 +49,18 @@ class ResponseTests(IsolatedAsyncioTestCase):
             root=SendMessageSuccessResponse(id='1', result=task)
         )
         with patch('asyncclick.prompt', side_effect=['hello', '', ':q']):
-            result = await completeTask(client, False, False, 'localhost', 5000, None, 'ctx')
+            result = await complete_task(client, False, None, None, 'ctx')
         self.assertEqual(result, (False, None, None))
         client.send_message.assert_awaited_once()
+
+    async def test_stream_error_keeps_the_task_and_context(self) -> None:
+        """Stop on the original JSON-RPC error without retrieving an unfinished task."""
+        client = MagicMock()
+        error = JSONRPCErrorResponse(id='1', error={'code': -32603, 'message': 'unavailable'})
+        client.send_message_streaming.return_value.__aiter__.return_value = [
+            SendStreamingMessageResponse(root=error)
+        ]
+        with patch('asyncclick.prompt', side_effect=['hello', '']):
+            result = await complete_task(client, True, None, 'task', 'ctx')
+        self.assertEqual(result, (False, 'ctx', 'task'))
+        client.get_task.assert_not_called()
