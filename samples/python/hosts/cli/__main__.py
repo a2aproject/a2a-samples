@@ -234,16 +234,16 @@ async def completeTask(
             taskResult = taskResultResponse.root.result
     else:
         try:
-            # For non-streaming, assume the response is a task or message.
-            event = await client.send_message(
-                SendMessageRequest(
-                    id=str(uuid4()),
-                    params=payload,
-                )
+            response = await client.send_message(
+                SendMessageRequest(id=str(uuid4()), params=payload)
             )
-            event = event.root.result
         except Exception as e:
             print('Failed to complete the call', e)
+            return False, context_id, task_id
+        if isinstance(response.root, JSONRPCErrorResponse):
+            print(f'Error: {response.root.error}, context_id: {context_id}, task_id: {task_id}')
+            return False, context_id, task_id
+        event = response.root.result
         if not context_id:
             context_id = event.context_id
         if isinstance(event, Task):
@@ -274,18 +274,14 @@ async def completeTask(
         ## if the result is that more input is required, loop again.
         state = TaskState(taskResult.status.state)
         if state.name == TaskState.input_required.name:
-            return (
-                await completeTask(
-                    client,
-                    streaming,
-                    use_push_notifications,
-                    notification_receiver_host,
-                    notification_receiver_port,
-                    task_id,
-                    context_id,
-                ),
-                context_id,
+            return await completeTask(
+                client,
+                streaming,
+                use_push_notifications,
+                notification_receiver_host,
+                notification_receiver_port,
                 task_id,
+                context_id,
             )
         ## task is complete
         return True, context_id, task_id
