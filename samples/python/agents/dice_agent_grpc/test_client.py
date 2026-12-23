@@ -27,6 +27,7 @@ async def main(agent_card_url: str, grpc_endpoint: str | None) -> None:
     logging.basicConfig(level=logging.INFO)
     logger = logging.getLogger(__name__)  # Get a logger instance
 
+    agent_card: AgentCard | None = None
     if grpc_endpoint is None:
         logger.info('gRPC endpoint not specified. Fetching public agent card from HTTP server')
         # if grpc_url is not specified, try to fetch the public agent card
@@ -46,7 +47,7 @@ async def main(agent_card_url: str, grpc_endpoint: str | None) -> None:
         # specifies if authenticated card should be fetched.
         # If an authenticated agent card is provided, client should use it for interacting with the gRPC service
         try:
-            if agent_card.supports_authenticated_extended_card:
+            if agent_card is None or agent_card.supports_authenticated_extended_card:
                 logger.info(
                     'Attempting to fetch authenticated agent card from grpc endpoint'
                 )
