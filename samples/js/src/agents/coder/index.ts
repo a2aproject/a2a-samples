@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid'; // For generating unique IDs
 
 import { MessageData } from "genkit";
 import {
+  AGENT_CARD_PATH,
   AgentCard,
   Task,
   TaskArtifactUpdateEvent,
@@ -18,7 +19,11 @@ import {
   ExecutionEventBus,
   DefaultRequestHandler,
 } from "@a2a-js/sdk/server"; // Import server components
-import { A2AExpressApp } from "@a2a-js/sdk/server/express";
+import {
+  agentCardHandler,
+  jsonRpcHandler,
+  UserBuilder,
+} from "@a2a-js/sdk/server/express";
 import { ai } from "./genkit.js";
 import { CodeMessage } from "./code-format.js"; // CodeMessageSchema might not be needed here
 
@@ -296,6 +301,7 @@ class CoderAgentExecutor implements AgentExecutor {
 // --- Server Setup ---
 
 const coderAgentCard: AgentCard = {
+  protocolVersion: "0.3.0",
   name: 'Coder Agent',
   description:
     'An agent that generates code based on natural language instructions and streams file outputs.',
@@ -346,9 +352,15 @@ async function main() {
     agentExecutor
   );
 
-  // 4. Create and setup A2AExpressApp
-  const appBuilder = new A2AExpressApp(requestHandler);
-  const expressApp = appBuilder.setupRoutes(express(), '');
+  // 4. Mount discovery and JSON-RPC at the advertised paths.
+  const expressApp = express();
+  expressApp.use(
+    `/${AGENT_CARD_PATH}`,
+    agentCardHandler({ agentCardProvider: requestHandler })
+  );
+  expressApp.use(
+    jsonRpcHandler({ requestHandler, userBuilder: UserBuilder.noAuthentication })
+  );
 
   // 5. Start the server
   const PORT = process.env.CODER_AGENT_PORT || 41242; // Different port for coder agent
