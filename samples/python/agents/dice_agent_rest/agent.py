@@ -40,7 +40,7 @@ def check_prime(nums: list[int]) -> str:
         for i in range(2, int(number**0.5) + 1):
             if number % i == 0:
                 is_prime = False
-            break
+                break
         if is_prime:
             primes.add(number)
     return (
