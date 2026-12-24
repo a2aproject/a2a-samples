@@ -49,7 +49,7 @@ which is in the `client` directory.
 The Java `TestClient` communicates with the Dice Agent using the A2A Java SDK.
 
 Since the A2A server agent's [preferred transport](server/src/main/java/com/samples/a2a/DiceAgentCardProducer.java) is gRPC and since our client
-also [supports](client/src/main/java/com/samples/a2a/TestClient.java) gRPC, the gRPC transport will be used.
+also [supports](client/src/main/java/com/samples/a2a/client/TestClient.java) gRPC, the gRPC transport will be used.
 
 1. Make sure you have [JBang installed](https://www.jbang.dev/documentation/guide/latest/installation.html)
 
@@ -74,7 +74,7 @@ also [supports](client/src/main/java/com/samples/a2a/TestClient.java) gRPC, the 
 You can also use a Python client to communicate with the Dice Agent using the A2A
 Python SDK.
 
-Since the A2A server agent's [preferred transport](server/src/main/java/com/samples/a2a/DiceAgentCardProducer.java) is gRPC and since our [client](client/src/main/java/com/samples/a2a/TestClient.java) also supports gRPC, the gRPC
+Since the A2A server agent's [preferred transport](server/src/main/java/com/samples/a2a/DiceAgentCardProducer.java) is gRPC and since our [client](client/src/main/java/com/samples/a2a/client/TestClient.java) also supports gRPC, the gRPC
 transport will be used.
 
 1. In a separate terminal, run the A2A client and use it to send a message to the
