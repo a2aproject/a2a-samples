@@ -44,6 +44,7 @@ function generateId(): string { // Renamed for more general use
 }
 
 // --- State ---
+const terminalStates = new Set<TaskState>(["completed", "failed", "canceled", "rejected"]);
 let currentTaskId: string | undefined = undefined; // Initialize as undefined
 let currentContextId: string | undefined = undefined; // Initialize as undefined
 const serverUrl = process.argv[2] || "http://localhost:41241"; // Agent's base URL
@@ -301,7 +302,10 @@ async function main() {
         } else if (event.kind === "task") {
           const task = event as Task;
           console.log(`${prefix} ${colorize("blue", "ℹ️ Task Stream Event:")} ID: ${task.id}, Context: ${task.contextId}, Status: ${task.status.state}`);
-          if (task.id !== currentTaskId) {
+          // A stream can end with a Task snapshot and no separate status update.
+          if (terminalStates.has(task.status.state)) {
+            currentTaskId = undefined;
+          } else if (task.id !== currentTaskId) {
             console.log(colorize("dim", `   Task ID updated from ${currentTaskId || 'N/A'} to ${task.id}`));
             currentTaskId = task.id;
           }
