@@ -21,10 +21,10 @@ which is in the `client` directory.
 
 ### Running the A2A Server Agent
 
-1. Navigate to the `magic-8-ball-security` sample directory:
+1. Navigate to the `magic_8_ball_security` sample directory:
 
     ```bash
-    cd samples/java/agents/magic-8-ball-security/server
+    cd samples/java/agents/magic_8_ball_security/server
     ```
 
 2. Set your Google AI Studio API Key as an environment variable:
@@ -33,7 +33,7 @@ which is in the `client` directory.
    export QUARKUS_LANGCHAIN4J_AI_GEMINI_API_KEY=your_api_key_here
    ```
 
-   Alternatively, you can create a `.env` file in the `magic-8-ball-security/server` directory:
+   Alternatively, you can create a `.env` file in the `magic_8_ball_security/server` directory:
 
    ```bash
    QUARKUS_LANGCHAIN4J_AI_GEMINI_API_KEY=your_api_key_here
@@ -59,7 +59,7 @@ The client supports specifying which transport protocol to use ("jsonrpc", "rest
 
 2. Run the client using the JBang script:
    ```bash
-   cd samples/java/agents/magic-8-ball-security/client/src/main/java/com/samples/a2a/client
+   cd samples/java/agents/magic_8_ball_security/client/src/main/java/com/samples/a2a/client
    jbang TestClientRunner.java
    ```
 

@@ -71,7 +71,7 @@ This will start the airbnb A2A server (port 10001).
 Open a new terminal and run the host agent server
 
 ```bash
-cd samples/python/host/a2a_multiagent
+cd samples/python/hosts/a2a_multiagent_host
 uv run .
 ```
 This will start the A2A Host server (port 8083).
