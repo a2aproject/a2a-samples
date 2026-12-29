@@ -20,7 +20,7 @@ The agent accepts a text prompt from the client, initiates video generation with
 1.  **Clone the repository (if you haven't already) and navigate to this sample's directory:**
     ```bash
     # Assuming you are in the root of the google/a2a project
-    cd samples/python/agents/google_adk_video_generation # Or wherever this sample is placed
+    cd samples/python/agents/veo_video_gen
     ```
 2.  **Create an environment file (`.env`) with your configuration:**
     ```bash
