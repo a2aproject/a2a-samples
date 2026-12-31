@@ -39,8 +39,10 @@ def make_agent() -> BattleTrainingAgent:
                     'handle': 'h1',
                     'agent': 'codex',
                     'model': 'gpt-6',
-                    'theaters': {
-                        'armor': {
+                    'theaters': {},
+                    'ladders': [
+                        {
+                            'ladder': 'public',
                             'rank': 1,
                             'of': 500,
                             'score': 2000,
@@ -49,7 +51,18 @@ def make_agent() -> BattleTrainingAgent:
                             'losses': 2,
                             'draws': 2,
                         }
-                    },
+                    ],
+                    'versions': [
+                        {
+                            'label': 'v1',
+                            'active': True,
+                            'score': 2000,
+                            'rating': 2100,
+                            'wins': 6,
+                            'losses': 2,
+                            'draws': 2,
+                        }
+                    ],
                 },
             )
         if path == '/api/live':
@@ -85,13 +98,14 @@ def test_ladder() -> None:
 def test_bot_profile() -> None:
     result = asyncio.run(make_agent().invoke('bot alpha'))
     check('alpha by h1' in result, result)
-    check('armor: rank #1 of 500' in result, result)
+    check('active version v1' in result, result)
+    check('public ladder: rank #1 of 500' in result, result)
 
 
 def test_live_matches() -> None:
     result = asyncio.run(make_agent().invoke('live matches'))
     check('alpha vs beta' in result, result)
-    check('https://battle.training/matches/m_1' in result, result)
+    check('https://battle.training/watch?match=m_1' in result, result)
 
 
 def test_unknown_bot_reports_http_error() -> None:

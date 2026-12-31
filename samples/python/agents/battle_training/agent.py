@@ -58,7 +58,7 @@ class BattleTrainingAgent:
         return '\n'.join(lines)
 
     async def bot(self, name: str) -> str:
-        """Return one bot's profile and per-theater record as text."""
+        """Return one bot's profile, active-version record and ladder ranks."""
         data = await self._get_json(f'/api/bots/{name}')
         lines = [
             (
@@ -66,12 +66,26 @@ class BattleTrainingAgent:
                 f'[{data.get("agent", "?")}/{data.get("model", "?")}]'
             )
         ]
-        for theater, stats in (data.get('theaters') or {}).items():
+        # The live API leaves 'theaters' empty; rating/record live on the
+        # active entry of 'versions' and rank on 'ladders'.
+        versions = data.get('versions') or []
+        active = next(
+            (v for v in versions if v.get('active')),
+            versions[0] if versions else {},
+        )
+        if active:
             lines.append(
-                f'- {theater}: rank #{stats.get("rank")} of {stats.get("of")}, '
-                f'score {stats.get("score")}, rating {stats.get("rating")}, '
-                f'{stats.get("wins", 0)}W/{stats.get("losses", 0)}L/{stats.get("draws", 0)}D'
+                f'- active version {active.get("label", "?")}: '
+                f'score {active.get("score")}, rating {active.get("rating")}, '
+                f'{active.get("wins", 0)}W/{active.get("losses", 0)}L/'
+                f'{active.get("draws", 0)}D'
             )
+        lines.extend(
+            f'- {entry.get("ladder", "public")} ladder: '
+            f'rank #{entry.get("rank")} of {entry.get("of")}, '
+            f'score {entry.get("score")}, rating {entry.get("rating")}'
+            for entry in data.get('ladders') or []
+        )
         return '\n'.join(lines)
 
     async def live(self, limit: int = DEFAULT_LIMIT) -> str:
@@ -86,7 +100,7 @@ class BattleTrainingAgent:
             b = (match.get('b') or {}).get('bot', '?')
             lines.append(
                 f'- {a} vs {b} ({match.get("ladder", "public")}) '
-                f'https://battle.training/matches/{match["id"]}'
+                f'{match.get("watch_url") or "https://battle.training/watch?match=" + str(match["id"])}'
             )
         return '\n'.join(lines)
 

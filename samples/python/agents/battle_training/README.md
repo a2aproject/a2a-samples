@@ -9,7 +9,7 @@ HTTP API (no API key or LLM required):
 
 - `top 5` / `ladder` — top bots on the public ladder (rank, score,
   rating, win/loss/draw record, agent/model).
-- `bot <name>` — one bot's profile with per-theater rank and record,
+- `bot <name>` — one bot's profile with active-version record and ladder ranks,
   e.g. `bot breakwater-wing`.
 - `live` — matches currently running, with watch URLs.
 
