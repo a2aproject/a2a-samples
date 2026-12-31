@@ -1,6 +1,6 @@
 # JavaScript Samples
 
-The provided samples are built using [Genkit](https://genkit.dev/) using the Gemini API.
+The three agents below are built using [Genkit](https://genkit.dev/) using the Gemini API.
 
 ## Agents
 
@@ -29,6 +29,11 @@ npm run agents:coder
 # in a separate terminal
 npm run a2a:cli
 ```
+
+## Background work
+
+[Get a stock forecast after the agent exits](agents/background-report/README.md)
+with SendMessage and GetTask. Run this sample locally without a model or API key.
 
 ## Note
 
