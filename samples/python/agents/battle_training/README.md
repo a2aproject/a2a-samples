@@ -15,14 +15,14 @@ HTTP API (no API key or LLM required):
 
 ## Overview of Core Files
 
-* `agent.py`: `BattleTrainingAgent` — routes free-text requests to the
+- `agent.py`: `BattleTrainingAgent` — routes free-text requests to the
   `/api/ladder`, `/api/bots/<name>` and `/api/live` endpoints and formats
   the results. Accepts an injected `httpx` transport for testing.
-* `agent_executor.py`: A2A `AgentExecutor` wiring (task lifecycle,
+- `agent_executor.py`: A2A `AgentExecutor` wiring (task lifecycle,
   status updates, text artifact).
-* `__main__.py`: Agent card + JSON-RPC routes on `127.0.0.1:9999`,
+- `__main__.py`: Agent card + JSON-RPC routes on `127.0.0.1:9999`,
   following the `helloworld` sample layout.
-* `test_agent.py`: unit tests with a mocked HTTP transport.
+- `test_agent.py`: unit tests with a mocked HTTP transport.
 
 ## Prerequisites
 

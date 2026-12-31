@@ -8,7 +8,6 @@ from a2a.server.agent_execution import AgentExecutor, RequestContext
 from a2a.server.events import EventQueue
 from a2a.server.tasks import TaskUpdater
 from a2a.types import TaskState
-
 from agent import BattleTrainingAgent  # type: ignore[import-untyped]
 
 
@@ -23,6 +22,7 @@ class BattleTrainingAgentExecutor(AgentExecutor):
         context: RequestContext,
         event_queue: EventQueue,
     ) -> None:
+        """Run the scout agent for one A2A task and publish its reply."""
         if context.current_task:
             task = context.current_task
         else:
@@ -43,13 +43,12 @@ class BattleTrainingAgentExecutor(AgentExecutor):
         else:
             result = 'Ask me for the ladder, a bot profile ("bot <name>"), or live matches.'
 
-        await task_updater.add_artifact(
-            parts=[new_text_part(text=result, media_type='text/plain')]
-        )
+        await task_updater.add_artifact(parts=[new_text_part(text=result, media_type='text/plain')])
         await task_updater.update_status(
             state=TaskState.TASK_STATE_COMPLETED,
             message=new_text_message('Request is completed!'),
         )
 
     async def cancel(self, context: RequestContext, event_queue: EventQueue) -> None:
+        """Reject cancellation, which this sample does not support."""
         raise NotImplementedError('Cancel is not supported.')

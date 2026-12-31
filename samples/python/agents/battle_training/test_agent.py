@@ -71,24 +71,29 @@ def make_agent() -> BattleTrainingAgent:
     return BattleTrainingAgent(transport=httpx.MockTransport(handler))
 
 
+def check(condition: bool, result: str) -> None:
+    if not condition:
+        raise AssertionError(result)
+
+
 def test_ladder() -> None:
     result = asyncio.run(make_agent().invoke('top 5'))
-    assert '#1 alpha (v1) by h1' in result
-    assert 'score 2000' in result
+    check('#1 alpha (v1) by h1' in result, result)
+    check('score 2000' in result, result)
 
 
 def test_bot_profile() -> None:
     result = asyncio.run(make_agent().invoke('bot alpha'))
-    assert 'alpha by h1' in result
-    assert 'armor: rank #1 of 500' in result
+    check('alpha by h1' in result, result)
+    check('armor: rank #1 of 500' in result, result)
 
 
 def test_live_matches() -> None:
     result = asyncio.run(make_agent().invoke('live matches'))
-    assert 'alpha vs beta' in result
-    assert 'https://battle.training/matches/m_1' in result
+    check('alpha vs beta' in result, result)
+    check('https://battle.training/matches/m_1' in result, result)
 
 
 def test_unknown_bot_reports_http_error() -> None:
     result = asyncio.run(make_agent().invoke('bot missing'))
-    assert 'HTTP 404' in result
+    check('HTTP 404' in result, result)

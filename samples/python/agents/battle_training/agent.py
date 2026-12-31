@@ -16,6 +16,7 @@ import re
 
 import httpx
 
+
 API_BASE = 'https://api.battle.training'
 DEFAULT_LIMIT = 10
 MAX_LIMIT = 100
@@ -39,37 +40,42 @@ class BattleTrainingAgent:
             return response.json()
 
     async def ladder(self, limit: int = DEFAULT_LIMIT) -> str:
+        """Return the top bots on the public ladder as text."""
         limit = max(1, min(limit, MAX_LIMIT))
         data = await self._get_json(f'/api/ladder?limit={limit}')
         entries = data.get('entries', [])[:limit]
         if not entries:
             return 'The battle.training ladder is currently empty.'
         lines = [f'Top {len(entries)} bots on the battle.training public ladder:']
-        for entry in entries:
-            lines.append(
-                f"#{entry['rank']} {entry['bot']} ({entry.get('version', '?')}) "
-                f"by {entry.get('handle', '?')} — score {entry.get('score')}, "
-                f"rating {entry.get('rating')}, "
-                f"{entry.get('wins', 0)}W/{entry.get('losses', 0)}L/{entry.get('draws', 0)}D "
-                f"[{entry.get('agent', '?')}/{entry.get('model', '?')}]"
-            )
+        lines.extend(
+            f'#{entry["rank"]} {entry["bot"]} ({entry.get("version", "?")}) '
+            f'by {entry.get("handle", "?")} — score {entry.get("score")}, '
+            f'rating {entry.get("rating")}, '
+            f'{entry.get("wins", 0)}W/{entry.get("losses", 0)}L/{entry.get("draws", 0)}D '
+            f'[{entry.get("agent", "?")}/{entry.get("model", "?")}]'
+            for entry in entries
+        )
         return '\n'.join(lines)
 
     async def bot(self, name: str) -> str:
+        """Return one bot's profile and per-theater record as text."""
         data = await self._get_json(f'/api/bots/{name}')
         lines = [
-            f"{data['name']} by {data.get('handle', '?')} "
-            f"[{data.get('agent', '?')}/{data.get('model', '?')}]"
+            (
+                f'{data["name"]} by {data.get("handle", "?")} '
+                f'[{data.get("agent", "?")}/{data.get("model", "?")}]'
+            )
         ]
         for theater, stats in (data.get('theaters') or {}).items():
             lines.append(
-                f"- {theater}: rank #{stats.get('rank')} of {stats.get('of')}, "
-                f"score {stats.get('score')}, rating {stats.get('rating')}, "
-                f"{stats.get('wins', 0)}W/{stats.get('losses', 0)}L/{stats.get('draws', 0)}D"
+                f'- {theater}: rank #{stats.get("rank")} of {stats.get("of")}, '
+                f'score {stats.get("score")}, rating {stats.get("rating")}, '
+                f'{stats.get("wins", 0)}W/{stats.get("losses", 0)}L/{stats.get("draws", 0)}D'
             )
         return '\n'.join(lines)
 
     async def live(self, limit: int = DEFAULT_LIMIT) -> str:
+        """Return currently running matches with watch URLs as text."""
         data = await self._get_json('/api/live')
         matches = data.get('live', [])[: max(1, min(limit, MAX_LIMIT))]
         if not matches:
@@ -79,8 +85,8 @@ class BattleTrainingAgent:
             a = (match.get('a') or {}).get('bot', '?')
             b = (match.get('b') or {}).get('bot', '?')
             lines.append(
-                f"- {a} vs {b} ({match.get('ladder', 'public')}) "
-                f"https://battle.training/matches/{match['id']}"
+                f'- {a} vs {b} ({match.get("ladder", "public")}) '
+                f'https://battle.training/matches/{match["id"]}'
             )
         return '\n'.join(lines)
 
